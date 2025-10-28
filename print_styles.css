@@ -1,0 +1,260 @@
+/* ملف CSS مخصص للطباعة المحسنة */
+
+/* إعدادات عامة للطباعة */
+@media print {
+    /* إعادة تعيين جميع الهوامش والحشو */
+    * {
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+    
+    /* إعدادات الصفحة */
+    @page {
+        size: A4;
+        margin: 0.5cm;
+        padding: 0;
+    }
+    
+    /* إعدادات الجسم */
+    body {
+        font-family: 'Arial', sans-serif !important;
+        font-size: 10px !important;
+        line-height: 1.2 !important;
+        color: #000 !important;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    /* الحاوية الرئيسية */
+    .print-container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 5px !important;
+        border: none !important;
+        page-break-inside: avoid !important;
+    }
+    
+    /* رأس الصفحة */
+    .print-header {
+        text-align: center !important;
+        border-bottom: 1px solid #000 !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .print-header img {
+        max-width: 30px !important;
+        height: auto !important;
+        margin-bottom: 2px !important;
+    }
+    
+    .print-header h2 {
+        font-size: 12px !important;
+        font-weight: bold !important;
+        margin: 0 !important;
+    }
+    
+    .print-header p {
+        font-size: 8px !important;
+        margin: 1px 0 !important;
+        color: #666 !important;
+    }
+    
+    /* أقسام الملاحظة */
+    .note-section {
+        margin-bottom: 8px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .note-section h4 {
+        font-size: 11px !important;
+        font-weight: bold !important;
+        border-bottom: 1px solid #ddd !important;
+        padding-bottom: 1px !important;
+        margin-bottom: 4px !important;
+        color: #333 !important;
+    }
+    
+    /* الجدول */
+    .table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-bottom: 5px !important;
+        font-size: 9px !important;
+    }
+    
+    .table th,
+    .table td {
+        border: 1px solid #ccc !important;
+        padding: 1px 3px !important;
+        text-align: right !important;
+        vertical-align: top !important;
+        font-size: 9px !important;
+        line-height: 1.1 !important;
+    }
+    
+    .table th {
+        background-color: #f0f0f0 !important;
+        font-weight: bold !important;
+        width: 25% !important;
+    }
+    
+    /* تفاصيل الملاحظة */
+    .note-details {
+        background-color: #f8f8f8 !important;
+        padding: 3px !important;
+        border: 1px solid #ddd !important;
+        border-radius: 2px !important;
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    
+    /* شارة الحالة */
+    .status-badge {
+        display: inline-block !important;
+        padding: 1px 3px !important;
+        border-radius: 2px !important;
+        font-weight: bold !important;
+        font-size: 8px !important;
+    }
+    
+    .status-completed {
+        background-color: #d4edda !important;
+        color: #155724 !important;
+        border: 1px solid #c3e6cb !important;
+    }
+    
+    .status-pending {
+        background-color: #fff3cd !important;
+        color: #856404 !important;
+        border: 1px solid #ffeaa7 !important;
+    }
+    
+    /* تذييل الصفحة */
+    .print-footer {
+        text-align: center !important;
+        margin-top: 8px !important;
+        padding-top: 3px !important;
+        border-top: 1px solid #ddd !important;
+        font-size: 7px !important;
+        color: #777 !important;
+    }
+    
+    .print-footer p {
+        margin: 1px 0 !important;
+    }
+    
+    /* إخفاء العناصر غير المطلوبة */
+    .no-print,
+    .btn,
+    button,
+    .navbar,
+    .sidebar,
+    .footer,
+    script,
+    noscript {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    
+    /* تحسينات إضافية للمساحة */
+    br {
+        line-height: 1 !important;
+    }
+    
+    p {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    /* منع كسر الصفحة داخل العناصر المهمة */
+    .table,
+    .note-details,
+    .status-badge {
+        page-break-inside: avoid !important;
+    }
+    
+    /* تحسين عرض النص العربي */
+    * {
+        direction: rtl !important;
+        text-align: right !important;
+    }
+    
+    /* ضغط المحتوى أكثر */
+    .print-container > * {
+        transform: scale(0.95) !important;
+        transform-origin: top right !important;
+    }
+}
+
+/* تحسينات للشاشة فقط */
+@media screen {
+    .print-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ddd;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .no-print {
+        text-align: center;
+        margin: 15px 0;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+    
+    .btn {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 0 5px;
+        transition: background-color 0.3s;
+    }
+    
+    .btn:hover {
+        background-color: #0056b3;
+    }
+    
+    .btn:active {
+        transform: translateY(1px);
+    }
+}
+
+/* تحسينات للطباعة السريعة */
+@media print {
+    /* تسريع الطباعة بإزالة الظلال والتأثيرات */
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+        filter: none !important;
+        opacity: 1 !important;
+    }
+    
+    /* تحسين الألوان للطباعة */
+    .table th {
+        background-color: #e9ecef !important;
+    }
+    
+    .note-details {
+        background-color: #f1f3f4 !important;
+    }
+    
+    /* ضمان عدم كسر الصفحة */
+    .print-container {
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+    }
+}
+

@@ -1,0 +1,15 @@
+{
+    "storage_info": {
+        "used_bytes": 572873,
+        "used_formatted": "559.45 KB",
+        "remaining_bytes": 5368136247,
+        "remaining_formatted": "5 GB",
+        "total_bytes": 5368709120,
+        "total_formatted": "5 GB",
+        "usage_percentage": 0.01,
+        "used_gb": 0,
+        "timestamp": 1754591729
+    },
+    "last_notification_gb": 0,
+    "updated_at": "2025-08-07 20:35:29"
+}

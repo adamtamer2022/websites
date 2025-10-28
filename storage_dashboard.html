@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مراقب مساحة التخزين - InfinityFree</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-left: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .storage-icon {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+
+        .usage-icon {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        .remaining-icon {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 15px 0;
+            color: #2c3e50;
+        }
+
+        .card-subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .progress-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .progress-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            position: relative;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            border-radius: 15px;
+            transition: width 1s ease-in-out;
+            position: relative;
+        }
+
+        .progress-bar.warning {
+            background: linear-gradient(90deg, #FF9800, #F57C00);
+        }
+
+        .progress-bar.danger {
+            background: linear-gradient(90deg, #f44336, #d32f2f);
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .last-update {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .card-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗄️ مراقب مساحة التخزين</h1>
+            <p>مراقبة مساحة خادم InfinityFree (5 جيجابايت)</p>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>جاري تحديث البيانات...</p>
+        </div>
+
+        <div class="dashboard" id="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon storage-icon">💾</div>
+                    <div class="card-title">المساحة المستخدمة</div>
+                </div>
+                <div class="card-value" id="usedSpace">--</div>
+                <div class="card-subtitle">من إجمالي 5.0 GB</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon usage-icon">📊</div>
+                    <div class="card-title">نسبة الاستخدام</div>
+                </div>
+                <div class="card-value" id="usagePercent">--%</div>
+                <div class="card-subtitle">من المساحة الإجمالية</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon remaining-icon">📦</div>
+                    <div class="card-title">المساحة المتبقية</div>
+                </div>
+                <div class="card-value" id="remainingSpace">--</div>
+                <div class="card-subtitle">متاحة للاستخدام</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-header">
+                <div class="progress-title">شريط التقدم</div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%">
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">آخر فحص</div>
+                    <div class="stat-value" id="lastCheck">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">آخر إشعار</div>
+                    <div class="stat-value" id="lastNotification">-- GB</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">الحالة</div>
+                    <div class="stat-value" id="status">جيد</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="refresh-btn" onclick="refreshData()">🔄 تحديث البيانات</button>
+
+        <div class="last-update">
+            آخر تحديث: <span id="lastUpdate">--</span>
+        </div>
+    </div>
+
+    <script>
+        // متغير لتخزين البيانات
+        let storageData = null;
+
+        function updateDisplay(data) {
+            document.getElementById('usedSpace').textContent = data.used_formatted;
+            document.getElementById('usagePercent').textContent = data.usage_percentage + '%';
+            document.getElementById('remainingSpace').textContent = data.remaining_formatted;
+            document.getElementById('lastCheck').textContent = data.updated_at.split(' ')[1];
+            document.getElementById('lastNotification').textContent = data.last_notification_gb + ' GB';
+            document.getElementById('lastUpdate').textContent = data.updated_at;
+
+            // تحديث شريط التقدم
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const percentage = data.usage_percentage;
+
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = percentage + '%';
+
+            // تغيير لون الشريط حسب النسبة
+            progressBar.className = 'progress-bar';
+            const status = data.status || getStatusFromPercentage(percentage);
+            
+            if (status.level === 'critical' || status.level === 'warning') {
+                progressBar.classList.add('danger');
+            } else if (status.level === 'caution') {
+                progressBar.classList.add('warning');
+            }
+            
+            document.getElementById('status').textContent = status.text;
+            document.getElementById('status').style.color = status.color;
+        }
+
+        function getStatusFromPercentage(percentage) {
+            if (percentage >= 90) {
+                return { level: 'critical', text: 'حرج', color: '#f44336' };
+            } else if (percentage >= 80) {
+                return { level: 'warning', text: 'تحذير', color: '#FF9800' };
+            } else if (percentage >= 60) {
+                return { level: 'caution', text: 'انتباه', color: '#FFC107' };
+            } else {
+                return { level: 'good', text: 'جيد', color: '#4CAF50' };
+            }
+        }
+
+        async function fetchStorageData() {
+            try {
+                const response = await fetch('storage_api.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    return result.data;
+                } else {
+                    throw new Error(result.error || 'خطأ في جلب البيانات');
+                }
+            } catch (error) {
+                console.error('خطأ في جلب البيانات:', error);
+                // إرجاع بيانات افتراضية في حالة الخطأ
+                return {
+                    used_formatted: "-- GB",
+                    remaining_formatted: "-- GB",
+                    usage_percentage: 0,
+                    last_notification_gb: 0,
+                    updated_at: new Date().toLocaleString('ar-EG'),
+                    status: { level: 'good', text: 'غير متاح', color: '#666' }
+                };
+            }
+        }
+
+        async function refreshData() {
+            const loading = document.getElementById('loading');
+            const dashboard = document.getElementById('dashboard');
+            
+            loading.style.display = 'block';
+            dashboard.style.opacity = '0.5';
+
+            try {
+                const data = await fetchStorageData();
+                storageData = data;
+                updateDisplay(data);
+            } catch (error) {
+                console.error('خطأ في تحديث البيانات:', error);
+            } finally {
+                loading.style.display = 'none';
+                dashboard.style.opacity = '1';
+            }
+        }
+
+        // تحديث البيانات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', async function() {
+            await refreshData();
+            
+            // تحديث تلقائي كل 5 دقائق
+            setInterval(refreshData, 5 * 60 * 1000);
+        });
+
+        // إضافة تأثيرات بصرية
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
+
