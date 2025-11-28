@@ -122,6 +122,12 @@ try {
 } catch (PDOException $e) {
     $permits = [];
 }
+// إضافة عمود is_approved للجداول القديمة (0 = غير معتمد، 1 = معتمد للطباعة)
+try {
+    $pdo->exec("ALTER TABLE mission_permits ADD COLUMN is_approved INTEGER DEFAULT 0");
+} catch (PDOException $e) {
+    // العمود موجود بالفعل
+}
 ?>
 
 <!DOCTYPE html>
@@ -482,16 +488,25 @@ try {
                                                 <?php echo $permit['status']; ?>
                                             </span>
                                         </td>
-                                        <td>
-                                            <?php if ($permit['status'] === 'قيد التنفيذ'): ?>
-                                                <a href="print.php?id=<?php echo $permit["id"]; ?>" class="btn btn-info btn-sm" target="_blank">
-                                                    <i class="fas fa-print me-1"></i>
-                                                    طباعة
-                                                </a>
-                                            <?php else: ?>
-                                                <span class="text-muted">تم الانتهاء</span>
-                                            <?php endif; ?>
-                                        </td>
+<td>
+    <?php if ($permit['status'] === 'قيد التنفيذ'): ?>
+        
+        <?php if ($permit['is_approved'] == 1): ?>
+            <a href="print.php?id=<?php echo $permit["id"]; ?>" class="btn btn-info btn-sm" target="_blank">
+                <i class="fas fa-print me-1"></i>
+                طباعة
+            </a>
+        <?php else: ?>
+            <span class="badge bg-secondary">
+                <i class="fas fa-clock me-1"></i>
+                بانتظار الاعتماد
+            </span>
+        <?php endif; ?>
+
+    <?php else: ?>
+        <span class="text-muted">تم الانتهاء</span>
+    <?php endif; ?>
+</td>
                                         <td><?php echo number_format($permit['mission_value'], 2); ?> ج.م</td>
                                     </tr>
                                 <?php endforeach; ?>

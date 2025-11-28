@@ -481,6 +481,46 @@ if (!$is_admin && $permit["created_by"] === $current_user) {
                 print-color-adjust: exact;
             }
         }
+/* تحديث حاوية الباركود */
+.barcode-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center; /* محاذاة في المنتصف عمودياً */
+    width: 100%;
+    padding: 0 4px;
+    height: 100%; /* ضمان استخدام المساحة المتاحة فقط */
+    overflow: hidden; /* إخفاء أي زيادات */
+}
+
+/* تنسيق الباركود نفسه (SVG) */
+#departmentBarcode {
+    max-height: 22px !important; /* تحديد أقصى ارتفاع للباركود */
+    width: auto !important;      /* العرض يتغير تلقائياً */
+    max-width: 65%;             /* لا يأخذ أكثر من ثلثي المساحة */
+}
+
+/* تنسيق الاسم */
+.barcode-name {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 10px;      /* تصغير الخط قليلاً */
+    line-height: 1;
+    text-align: right;
+    white-space: nowrap; /* منع نزول الاسم لسطر جديد */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* تحسينات خاصة بالطباعة لضمان الحجم */
+@media print {
+    #departmentBarcode {
+        max-height: 20px !important; /* ارتفاع أصغر قليلاً في الطباعة */
+    }
+    .signature-box {
+        overflow: hidden; /* ضمان عدم خروج المحتوى عن المربع */
+    }
+}
     </style>
 </head>
 <body>
@@ -558,12 +598,15 @@ if (!$is_admin && $permit["created_by"] === $current_user) {
                         </div>
                     </div>
                     
-                    <div class="signature-box">
-                        <div class="signature-title">رئيس القسم</div>
-                        <div class="signature-line">
-                            <?php echo htmlspecialchars($permit['department_head']); ?>
-                        </div>
-                    </div>
+<div class="signature-box">
+    <div class="signature-title">رئيس القسم</div>
+    <div class="signature-line" data-department-head="<?php echo htmlspecialchars($permit['department_head']); ?>">
+        <div class="barcode-container">
+            <svg id="departmentBarcode"></svg>
+            <div class="barcode-name" id="barcodeNameDisplay"></div>
+        </div>
+    </div>
+</div>
                     
                     <div class="signature-box">
                         <div class="signature-title">المدير المسئول</div>
@@ -605,5 +648,43 @@ if (!$is_admin && $permit["created_by"] === $current_user) {
         });
 
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script>
+function generateBarcode() {
+        const departmentHead = document.querySelector('[data-department-head]')?.getAttribute('data-department-head') || '';
+        
+        if (departmentHead && departmentHead.trim() !== "") {
+            // تحويل النص إلى أرقام
+            const barcodeValue = departmentHead
+                .split('')
+                .map(char => char.charCodeAt(0))
+                .join('')
+                .substring(0, 12); // نكتفي بأول 12 رقم لضمان عدم طول الباركود
+            
+            JsBarcode("#departmentBarcode", barcodeValue, {
+                format: "CODE128",
+                width: 1.2,       // تم التصغير من 2 إلى 1.2 ليصبح أرفع
+                height: 25,       // تم التقليل من 40 إلى 25 ليناسب المربع
+                displayValue: false,
+                lineColor: "#000",
+                margin: 0         // إزالة الهوامش الجانبية
+            });
+            
+            document.getElementById("barcodeNameDisplay").textContent = departmentHead;
+        } else {
+            document.getElementById("departmentBarcode").style.display = "none";
+            document.getElementById("barcodeNameDisplay").style.display = "none";
+            // إعادة الخط المنقط في حالة عدم وجود اسم
+             const signatureContainer = document.querySelector('#departmentBarcode').closest('.signature-line');
+            if (signatureContainer) {
+                signatureContainer.style.borderBottom = "1px dotted #bdc3c7";
+                signatureContainer.style.height = "15px";
+            }
+        }
+    }
+    
+    // توليد الباركود عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', generateBarcode);
+</script>
 </body>
 </html

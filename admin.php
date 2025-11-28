@@ -47,7 +47,12 @@ try {
 } catch (PDOException $e) {
     // العمود موجود بالفعل
 }
-
+// إضافة عمود is_approved للجداول القديمة (0 = غير معتمد، 1 = معتمد للطباعة)
+try {
+    $pdo->exec("ALTER TABLE mission_permits ADD COLUMN is_approved INTEGER DEFAULT 0");
+} catch (PDOException $e) {
+    // العمود موجود بالفعل
+}
 // دالة جلب المستخدمين
 function getUsers() {
     try {
@@ -270,7 +275,23 @@ try {
 } catch (PDOException $e) {
     $permits = [];
 }
+// معالجة اعتماد الطباعة
+if (isset($_GET['action']) && $_GET['action'] === 'approve_print' && isset($_GET['id'])) {
+    $id = $_GET['id'];
+    try {
+        $stmt = $pdo->prepare("UPDATE mission_permits SET is_approved = 1 WHERE id = ?");
+        $stmt->execute([$id]);
+        header('Location: admin.php?success=approved');
+        exit();
+    } catch (PDOException $e) {
+        // معالجة الخطأ
+    }
+}
 
+// إضافة رسالة النجاح في switch case
+if (isset($_GET['success']) && $_GET['success'] == 'approved') {
+    $message = '<div class="alert alert-success">تم اعتماد المأمورية للطباعة بنجاح!</div>';
+}
 // جلب تصريح للتعديل
 $edit_permit = null;
 if (isset($_GET['edit']) && is_numeric($_GET['edit'])) {
@@ -805,11 +826,18 @@ if (isset($_GET['edit']) && is_numeric($_GET['edit'])) {
                                             </span>
                                         </td>
                                         <td><?php echo htmlspecialchars($permit['created_by']); ?></td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="print.php?id=<?php echo $permit['id']; ?>" class="btn btn-info btn-sm" target="_blank" title="طباعة">
-                                                    <i class="fas fa-print"></i>
-                                                </a>
+<td>
+    <div class="btn-group" role="group">
+        
+        <?php if ($permit['is_approved'] == 1): ?>
+            <a href="print.php?id=<?php echo $permit['id']; ?>" class="btn btn-info btn-sm" target="_blank" title="طباعة">
+                <i class="fas fa-print"></i>
+            </a>
+        <?php else: ?>
+            <a href="admin.php?action=approve_print&id=<?php echo $permit['id']; ?>" class="btn btn-secondary btn-sm" title="اعتماد للطباعة" onclick="return confirm('هل أنت متأكد من اعتماد هذه المأمورية للطباعة؟ لن يتمكن الموظف من التعديل عليها بعد ذلك.')">
+                <i class="fas fa-check-double"></i> اعتماد
+            </a>
+        <?php endif; ?>
                                                 <a href="admin.php?edit=<?php echo $permit['id']; ?>" class="btn btn-warning btn-sm" title="تعديل">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
